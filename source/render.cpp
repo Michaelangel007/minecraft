@@ -57,8 +57,6 @@ static unsigned int cubemapTexture;
 
 static std::vector<Light*> lightList;
 
-static glm::vec3 blockTargetPos = glm::vec3(0.0,0.0,0.0);
-
 // Prototypes
 
     // Callbacks
@@ -564,7 +562,7 @@ void renderScene() {
     //render block target : //re use same thing as light
     //glUseProgram(shaderLight);
     if (renderUI) {
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(glm::scale(glm::mat4(glm::translate(glm::mat4(1.0f), blockTargetPos + glm::vec3(0.5, 0.5, 0.5) - camera.Position)), glm::vec3(0.505f))));
+        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(glm::scale(glm::mat4(glm::translate(glm::mat4(1.0f), camera.PlayerBlockTarget + glm::vec3(0.5, 0.5, 0.5) - camera.Position)), glm::vec3(0.505f))));
         glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
         glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
         glUniform4fv(glGetUniformLocation(shaderLight, "color"), 1, glm::value_ptr(glm::vec4(1.0,1.0,1.0, 0.10f)));
@@ -1096,8 +1094,4 @@ void calculerEtAfficherMoyenneFPS(float fps, int tailleMax = 1000) {
 
 GLFWwindow* getwindow() {
     return window;
-}
-
-void updateBlockTarget(glm::vec3 Pos) {
-    blockTargetPos = Pos;
 }

@@ -1104,7 +1104,7 @@ void processClick() {
     static double lastClickTimeR = 0.0;
     double currentTime = glfwGetTime();
     if (hitBlock) {
-        updateBlockTarget(glm::vec3(solidBlockPos));
+        camera.PlayerBlockTarget = solidBlockPos;
         if (!camera.leftMousePressed) {
             lastClickTimeL = 0.0;
         }
@@ -1185,7 +1185,7 @@ void processClick() {
         }
     }
     else {
-        updateBlockTarget(glm::vec3(0.0, 0.0, 0.0));
+        camera.PlayerBlockTarget = glm::vec3(0.0, 0.0, 0.0);
     }
 }
 

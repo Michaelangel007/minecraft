@@ -46,6 +46,10 @@ public:
     float Zoom;
     float Yspeed;//for falling
 
+    // Player Block Selection
+    glm::vec3  PlayerBlockTarget = glm::vec3(0.0,0.0,0.0);
+
+    // Player Position
     glm::ivec3 PlayerChunkPosition; // chunk coordinate
     glm::ivec3 PlayerInChunkOffset; // position within a chunk
     ChunkKey   PlayerChunkKey;
