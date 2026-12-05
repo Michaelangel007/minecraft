@@ -40,8 +40,6 @@ float lastFrame = 0.0f;
 
 bool flyMode = true;
 float playerHeight = 1.8f;
-int waterHeight = 25;
-int seed = 1;
 
 void updatePlayerChunkPositionOffset();
 
@@ -133,6 +131,9 @@ void placeBlockStructure(vector<vector<vector<signed char>>>& chunk, std::vector
 }
 
 void initChunk(chunk& chunk, int x, int z) {
+    const int nOceanHeight = camera.WorldConfig.nOceanHeight;
+    const int nTerrainSeed = camera.WorldConfig.nTerrainSeed;
+
     ChunkKey key;
     key.x = x;
     key.z = z;
@@ -146,13 +147,13 @@ void initChunk(chunk& chunk, int x, int z) {
         for (int k = 0; k < CHUNKWIDTH; ++k) {
             //density gen
             for (int j = 0; j < CHUNKHEIGHT; ++j) {
-                if (blockDensity(i + key.x * CHUNKWIDTH,j, k + key.z * CHUNKWIDTH, seed) < 0.0) {
+                if (blockDensity(i + key.x * CHUNKWIDTH,j, k + key.z * CHUNKWIDTH, nTerrainSeed) < 0.0) {
                     if(j > surfaceLevel[i][k]) {
                         surfaceLevel[i][k] = j;
                     }
                     chunk.blocks[i][j][k] = BLOCK_STONE;
                 }else {
-                    if (j > waterHeight) {
+                    if (j > nOceanHeight) {
                         chunk.blocks[i][j][k] = BLOCK_AIR;
                     }
                     else {
@@ -165,10 +166,10 @@ void initChunk(chunk& chunk, int x, int z) {
             }
 
             //differentiation
-            Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed);
+            Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed);
             if (biome == BIOME_PLAINS) {
                 for (int j = 0; j < CHUNKHEIGHT - 2; ++j) {
-                    if (j >= waterHeight) {
+                    if (j >= nOceanHeight) {
                         if (chunk.blocks[i][j][k] == BLOCK_STONE && !hasProp(chunk.blocks[i][j + 1][k], IS_SOLID)) {
                             chunk.blocks[i][j][k] = BLOCK_GRASS;
                         }
@@ -181,16 +182,16 @@ void initChunk(chunk& chunk, int x, int z) {
                         }
                     }
 
-                    if ((j == waterHeight) && (chunk.blocks[i][j][k] == BLOCK_GRASS) 
-                        || (j == waterHeight+1) && (chunk.blocks[i][j][k] == BLOCK_GRASS) 
-                        || (j == waterHeight) && (chunk.blocks[i][j][k] == BLOCK_DIRT)) {
+                    if (   (j == nOceanHeight  ) && (chunk.blocks[i][j][k] == BLOCK_GRASS)
+                        || (j == nOceanHeight+1) && (chunk.blocks[i][j][k] == BLOCK_GRASS)
+                        || (j == nOceanHeight  ) && (chunk.blocks[i][j][k] == BLOCK_DIRT)) {
                         chunk.blocks[i][j][k] = BLOCK_SAND;
                     }
                 }
             }
             if (biome == BIOME_SNOW) {
                 for (int j = 0; j < CHUNKHEIGHT - 2; ++j) {
-                    if (j >= waterHeight) {
+                    if (j >= nOceanHeight) {
                         if (chunk.blocks[i][j][k] == BLOCK_STONE && !hasProp(chunk.blocks[i][j + 1][k], IS_SOLID)) {
                             chunk.blocks[i][j][k] = BLOCK_GRASS_SNOWY;
                         }
@@ -204,8 +205,8 @@ void initChunk(chunk& chunk, int x, int z) {
                         }
                     }
 
-                    if ((j == waterHeight && chunk.blocks[i][j][k] == BLOCK_WATER && chunk.blocks[i][j - 1][k] == BLOCK_GRAVEL)
-                    || (j == waterHeight && chunk.blocks[i][j][k] == BLOCK_GRAVEL && chunk.blocks[i][j - 1][k] == BLOCK_DIRT)) {
+                    if ((j == nOceanHeight && chunk.blocks[i][j][k] == BLOCK_WATER && chunk.blocks[i][j - 1][k] == BLOCK_GRAVEL)
+                    || (j == nOceanHeight && chunk.blocks[i][j][k] == BLOCK_GRAVEL && chunk.blocks[i][j - 1][k] == BLOCK_DIRT)) {
                         chunk.blocks[i][j][k] = BLOCK_ICE;
                     }
                 }
@@ -227,12 +228,12 @@ void initChunk(chunk& chunk, int x, int z) {
     //tree / structure
     for (int i = -3; i < CHUNKWIDTH + 3; ++i) {
         for (int k = -3; k < CHUNKWIDTH+3; ++k) {
-            if (asATree(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed)) {
+            if (asATree(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed)) {
                 int h = 0;
-                Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed);
+                Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed);
                 if (i < 0 || k < 0 || i >= CHUNKWIDTH || k >= CHUNKWIDTH) {
                     for (int j = CHUNKHEIGHT - 2; j >= 0; --j) {
-                        if (blockDensity(i + key.x * CHUNKWIDTH, j, k + key.z * CHUNKWIDTH, seed) < 0.0) {
+                        if (blockDensity(i + key.x * CHUNKWIDTH, j, k + key.z * CHUNKWIDTH, nTerrainSeed) < 0.0) {
                             h = j;
                             break;
                         }
@@ -240,9 +241,9 @@ void initChunk(chunk& chunk, int x, int z) {
                 }else {
                     h = surfaceLevel[i][k];
                 }
-                if (h >= waterHeight+2) {
+                if (h >= nOceanHeight+2) {
                     if (h != 0 && biome == BIOME_PLAINS) {
-                        int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 35;
+                        int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 35;
                         if(type < 10) {
                             placeBlockStructure(chunk.blocks, oak_tree_1, i, h, k);
                         }else if (type < 20) {
@@ -254,7 +255,7 @@ void initChunk(chunk& chunk, int x, int z) {
                         }
                     }
                     else if (h != 0 && biome == BIOME_SNOW) {
-                        int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 34;
+                        int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 34;
                         if (type < 10) {
                             placeBlockStructure(chunk.blocks, STRUCTURE_SPRUCE_TREE_8, i, h, k);
                         }
@@ -281,10 +282,10 @@ void initChunk(chunk& chunk, int x, int z) {
                     }
                 }
                 else {
-                    if (h > 1 && h < waterHeight - 2) {
+                    if (h > 1 && h < nOceanHeight - 2) {
                         if (biome == BIOME_PLAINS) {
-                            if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 5) {
-                                int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 14;
+                            if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 5) {
+                                int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 14;
                                 if (type < 1) placeBlockStructure(chunk.blocks, coral_1, i, h, k);
                                 else if (type < 2) placeBlockStructure(chunk.blocks, coral_2, i, h, k);
                                 else if (type < 3) placeBlockStructure(chunk.blocks, coral_3, i, h, k);
@@ -304,8 +305,8 @@ void initChunk(chunk& chunk, int x, int z) {
                             }
                         }
                         if (biome == BIOME_DESERT) {
-                            if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 100) {
-                                int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 14;
+                            if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 100) {
+                                int type = hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 14;
                                 if (type < 1) placeBlockStructure(chunk.blocks, coral_1, i, h, k);
                                 else if (type < 2) placeBlockStructure(chunk.blocks, coral_2, i, h, k);
                                 else if (type < 3) placeBlockStructure(chunk.blocks, coral_3, i, h, k);
@@ -333,63 +334,63 @@ void initChunk(chunk& chunk, int x, int z) {
     //decoration
     for (int i = 0; i < CHUNKWIDTH; ++i) {
         for (int k = 0; k < CHUNKWIDTH; ++k) {
-            Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed);
+            Biome_e biome = getBiomeTemperature(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed);
             int h = surfaceLevel[i][k];
-            if (h > waterHeight && chunk.blocks[i][h + 1][k] == BLOCK_AIR) {
-                if (h > waterHeight + 1 && biome == BIOME_PLAINS) {
-                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 4) {
+            if (h > nOceanHeight && chunk.blocks[i][h + 1][k] == BLOCK_AIR) {
+                if (h > nOceanHeight + 1 && biome == BIOME_PLAINS) {
+                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 4) {
                         chunk.blocks[i][h + 1][k] = BLOCK_GRASS_SHORT;
                         continue;
                     }
-                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 1) % 100) < 1) {
+                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 1) % 100) < 1) {
                         chunk.blocks[i][h + 1][k] = BLOCK_FLOWER_POPPY;
                         continue;
                     }
-                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 2) % 100) < 1) {
+                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 2) % 100) < 1) {
                         chunk.blocks[i][h + 1][k] = BLOCK_FLOWER_DANDELION;
                         continue;
                     }
                 }
-                if (h > waterHeight + 1 && biome == BIOME_SNOW) {
-                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 1) {
+                if (h > nOceanHeight + 1 && biome == BIOME_SNOW) {
+                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 1) {
                         chunk.blocks[i][h + 1][k] = BLOCK_PLANT_SWEET_BERRY;
                         continue;
                     }
                 }
-                if (h > waterHeight + 1 && biome == BIOME_DESERT) {
-                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 200) < 1) {
+                if (h > nOceanHeight + 1 && biome == BIOME_DESERT) {
+                    if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 200) < 1) {
                         chunk.blocks[i][h + 1][k] = BLOCK_DEAD_BUSH;
                         continue;
                     }
                 }
             }            
 
-            if (h < waterHeight-1 && biome == BIOME_SNOW && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 8) {
+            if (h < nOceanHeight-1 && biome == BIOME_SNOW && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 8) {
                     chunk.blocks[i][h + 1][k] = BLOCK_PLANT_KELP;
                     continue;
                 }
             }
-            if (h < waterHeight - 1 && biome == BIOME_PLAINS && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed) % 100) < 2) {
+            if (h < nOceanHeight - 1 && biome == BIOME_PLAINS && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed) % 100) < 2) {
                     chunk.blocks[i][h + 1][k] = BLOCK_PLANT_KELP;
                     continue;
                 }
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 1) % 100) < 1) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 1) % 100) < 1) {
                     chunk.blocks[i][h + 1][k] = BLOCK_CORAL_TUBE_FAN;
                     continue;
                 }
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 2) % 100) < 1) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 2) % 100) < 1) {
                     chunk.blocks[i][h + 1][k] = BLOCK_CORAL_BRAIN_FAN;
                     continue;
                 }
             }
-            if (h < waterHeight - 1 && biome == BIOME_DESERT && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 1) % 100) < 2) {
+            if (h < nOceanHeight - 1 && biome == BIOME_DESERT && chunk.blocks[i][h + 1][k] == BLOCK_WATER) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 1) % 100) < 2) {
                     chunk.blocks[i][h + 1][k] = BLOCK_CORAL_TUBE_FAN;
                     continue;
                 }
-                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, seed + 2) % 100) < 2) {
+                if ((hash2D(i + key.x * CHUNKWIDTH, k + key.z * CHUNKWIDTH, nTerrainSeed + 2) % 100) < 2) {
                     chunk.blocks[i][h + 1][k] = BLOCK_CORAL_BRAIN_FAN;
                     continue;
                 }

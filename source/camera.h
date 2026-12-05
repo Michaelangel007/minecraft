@@ -104,12 +104,19 @@ bReady = true;
     }
 };
 
+struct WorldConfig_t
+{
+    int nOceanHeight = 25;
+    int nTerrainSeed = 1;
+};
+
 // An abstract camera class that processes input and calculates the corresponding Euler Angles, Vectors and Matrices for use in OpenGL
 class Camera
 {
 public:
     RenderConfig_t RenderConfig;
     RenderStats_t  RenderStats;
+    WorldConfig_t  WorldConfig;
 
     // camera Attributes
     glm::vec3 Position;
