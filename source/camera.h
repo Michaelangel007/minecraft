@@ -46,6 +46,9 @@ public:
     float Zoom;
     float Yspeed;//for falling
 
+    // Render Config
+    int parityFrameShadowRender = 1; //min 1, max =~ 2
+
     // Player Block Selection
     glm::vec3  PlayerBlockTarget = glm::vec3(0.0,0.0,0.0);
 

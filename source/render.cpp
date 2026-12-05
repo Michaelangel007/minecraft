@@ -55,7 +55,7 @@ static unsigned int VAO_LIGHT;
 static unsigned int cubemapTexture;
 
 
-static std::vector<Light*> lightList;
+static std::vector<Light*> gLightList;
 
 // Prototypes
 
@@ -208,113 +208,6 @@ void setMeshAmbianteLightMult(Mesh* mesh, float ambianteLightMult) {
     mesh->ambianteLightMult = ambianteLightMult;
 }
 
-Light* createLight(
-    LightType type,
-    bool castShadow,
-    const glm::vec3& position,
-    const glm::vec3& direction,
-    const glm::vec3& color,
-    float intensity,
-    float distance
-) {
-    Light* light = new Light();
-    light->type = type;
-    light->position = position;
-    light->direction = direction;
-    light->color = color;
-    light->intensity = intensity;
-    light->ambient = color*intensity;
-    light->diffuse = color * intensity;
-    light->specular = color * intensity;
-    light->castshadow = castShadow;
-    light->distance = distance;
-
-    if (light->type == POINT) {
-        light->near_plane = 0.1f;
-        light->far_plane = 25.0f;
-        light->shadowWidth = 2048;
-        light->shadowHeight = 2048;
-        light->PCFSize = 1;
-        light->aspectRatio = 1.0f;
-        light->fov = glm::radians(90.0f);
-    }
-    else {
-        light->near_plane = -80.0;
-        light->far_plane = 50.0;
-        light->shadowWidth = 3000;
-        light->shadowHeight = 3000;
-        light->PCFSize = 3;
-        light->width = 35.0;
-    }
-
-    if (light->castshadow) {
-        setupLightShadow(light);
-    }
-
-    lightList.push_back(light);
-    return light;
-}
-
-void setLightColor(Light* light, const glm::vec3& color) {
-    if (light == nullptr) return;
-    light->color = color;
-    light->ambient = color * light->intensity;
-    light->diffuse = color * light->intensity;
-    light->specular = color * light->intensity;
-}
-
-void setLightPosition(Light* light, const glm::vec3& position) {
-    if (light == nullptr) return;
-    light->position = position;
-}
-
-void setLightDirection(Light* light, const glm::vec3& direction) {
-    if (light == nullptr) return;
-    light->direction = direction;
-}
-
-void setLightDistance(Light* light, float distance) {
-    if (light == nullptr) return;
-    light->distance = distance;
-}
-
-void setLightCastShadow(Light* light, bool castShadow) {
-    if (light == nullptr) return;
-    if (castShadow && !light->castshadow) {
-        light->castshadow = true;
-        setupLightShadow(light);
-    }else if (!castShadow && light->castshadow) {
-        light->castshadow = false;
-    }
-}
-
-void setLightIntensity(Light* light, float intensity) {
-    if (light == nullptr) return;
-    light->intensity = intensity;
-    light->ambient = light->color * intensity;
-    light->diffuse = light->color * intensity;
-    light->specular = light->color * intensity;
-}
-
-void setupLightShadow(Light* l) {
-    glGenFramebuffers(1, &(l->depthMapFBO));
-    glGenTextures(1, &(l->depthMap));
-    glBindTexture(GL_TEXTURE_2D, l->depthMap);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, l->shadowWidth, l->shadowHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
-    float borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
-    glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
-
-    glBindFramebuffer(GL_FRAMEBUFFER, l->depthMapFBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, l->depthMap, 0);
-    glDrawBuffer(GL_NONE);
-    glReadBuffer(GL_NONE);
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-}
-
 void renderScene() {
     float currentFrame = static_cast<float>(glfwGetTime());
     deltaTime = currentFrame - lastFrame;
@@ -332,14 +225,17 @@ void renderScene() {
     MeshList_t *pMeshes;
 
     //calculating shadow
-    int parityFrameShadowRender = 1; //min 1, max =~ 2
     glUseProgram(shaderProgramDepth);
     glCullFace(GL_FRONT);
-    for (int i = 0; i < lightList.size(); i++) {
-        if (lightList[i]->castshadow && (frameCounter % parityFrameShadowRender == 0)) {
-            glUniformMatrix4fv(glGetUniformLocation(shaderProgramDepth, "lightSpaceMatrix"), 1, GL_FALSE, glm::value_ptr(getLightSpaceMatrix(lightList[i])));
-            glViewport(0, 0, (*lightList[i]).shadowWidth, (*lightList[i]).shadowHeight);
-            glBindFramebuffer(GL_FRAMEBUFFER, (*lightList[i]).depthMapFBO);
+
+    const int nLights = (int) gLightList.size();
+
+    for (int i = 0; i < nLights; i++) {
+        Light *pLight = gLightList[i];
+        if (pLight->bCastsShadow && (frameCounter % camera.parityFrameShadowRender == 0)) {
+            glUniformMatrix4fv(glGetUniformLocation(shaderProgramDepth, "lightSpaceMatrix"), 1, GL_FALSE, glm::value_ptr(getLightSpaceMatrix(pLight)));
+            glViewport(0, 0, gLightList[i]->shadowWidth, gLightList[i]->shadowHeight);
+            glBindFramebuffer(GL_FRAMEBUFFER, gLightList[i]->depthMapFBO);
             glClear(GL_DEPTH_BUFFER_BIT);
             glUniform1i(glGetUniformLocation(shaderProgramDepth, "enableTexture"), 0);
 
@@ -401,34 +297,35 @@ void renderScene() {
     glUniform1f(glGetUniformLocation(shaderProgram, "gamma"), gamma);
 
     int shadowIndex = 0;
-    for (int i = 0; i < lightList.size(); i++) {
+    for (int i = 0; i < nLights; i++) {
+        const Light *pLight = gLightList[i];
         std::string base = "lights[" + std::to_string(i) + "]";
-        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".position").c_str()), 1, glm::value_ptr((*lightList[i]).position));
-        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".direction").c_str()), 1, glm::value_ptr((*lightList[i]).direction));
-        glUniform1i(glGetUniformLocation(shaderProgram, (base + ".lightType").c_str()), ((*lightList[i]).type == POINT) ? 1 : 0);
-        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".ambient").c_str()), 1, glm::value_ptr((*lightList[i]).ambient));
-        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".diffuse").c_str()), 1, glm::value_ptr((*lightList[i]).diffuse));
-        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".specular").c_str()), 1, glm::value_ptr((*lightList[i]).specular));
-        glUniform1f(glGetUniformLocation(shaderProgram, (base + ".distance").c_str()), (*lightList[i]).distance);
-        glUniform1i(glGetUniformLocation(shaderProgram, (base + ".castshadow").c_str()), (*lightList[i]).castshadow ? 1 : 0);
+        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".position"  ).c_str()), 1, glm::value_ptr(pLight->position));
+        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".direction" ).c_str()), 1, glm::value_ptr(pLight->direction));
+        glUniform1i (glGetUniformLocation(shaderProgram, (base + ".lightType" ).c_str()),                  (pLight->type == POINT) ? 1 : 0);
+        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".ambient"   ).c_str()), 1, glm::value_ptr(pLight->ambient));
+        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".diffuse"   ).c_str()), 1, glm::value_ptr(pLight->diffuse));
+        glUniform3fv(glGetUniformLocation(shaderProgram, (base + ".specular"  ).c_str()), 1, glm::value_ptr(pLight->specular));
+        glUniform1f (glGetUniformLocation(shaderProgram, (base + ".distance"  ).c_str()),                   pLight->distance);
+        glUniform1i (glGetUniformLocation(shaderProgram, (base + ".castshadow").c_str()),                   pLight->bCastsShadow ? 1 : 0);
 
-
-        if (lightList[i]->castshadow) {
-            glUniformMatrix4fv(glGetUniformLocation(shaderProgram, (base + ".lightSpaceMatrix").c_str()), 1, GL_FALSE, glm::value_ptr( getLightSpaceMatrix(lightList[i]) ));
-            glUniform1i(glGetUniformLocation(shaderProgram, (base + ".PCFSize").c_str()), (*lightList[i]).PCFSize);
+        if (pLight->bCastsShadow) {
 
             std::string shadowSampler = "shadowMaps[" + std::to_string(shadowIndex) + "]";
             glActiveTexture(GL_TEXTURE0 + shadowIndex);
-            glBindTexture(GL_TEXTURE_2D, (*lightList[i]).depthMap);
-            glUniform1i(glGetUniformLocation(shaderProgram, shadowSampler.c_str()), shadowIndex);
+            glBindTexture(GL_TEXTURE_2D, pLight->depthMap);
 
-            glUniform1i(glGetUniformLocation(shaderProgram, (base + ".shadowIndex").c_str()), shadowIndex);
+            glUniformMatrix4fv(glGetUniformLocation(shaderProgram, (base + ".lightSpaceMatrix").c_str()), 1, GL_FALSE, glm::value_ptr( getLightSpaceMatrix(pLight) ));
+            glUniform1i       (glGetUniformLocation(shaderProgram, (base + ".PCFSize"         ).c_str()), pLight->PCFSize);
+            glUniform1i       (glGetUniformLocation(shaderProgram,                shadowSampler.c_str()), shadowIndex);
+            glUniform1i       (glGetUniformLocation(shaderProgram, (base + ".shadowIndex"     ).c_str()), shadowIndex);
+
             shadowIndex++;
         }else {
             glUniform1i(glGetUniformLocation(shaderProgram, (base + ".shadowIndex").c_str()), -1);
         }
     }
-    glUniform1i(glGetUniformLocation(shaderProgram, "numLights"), static_cast<GLint>(lightList.size()));
+    glUniform1i(glGetUniformLocation(shaderProgram, "numLights"), nLights);
 
     const int TextureIndex = shadowIndex;
 
@@ -545,14 +442,17 @@ void renderScene() {
     glUseProgram(shaderLight);
     bool renderBoxLight = false; // DEBUG
     if (renderBoxLight) {
-        for (int i = 0; i < lightList.size(); i++) {
-            glm::vec3 boxPos = ((*lightList[i]).type == POINT) ? (*lightList[i]).position : glm::vec3(0.0, 0.0, 0.0) + glm::float32(4.0)*glm::normalize((*lightList[i]).direction);
+        for (int i = 0; i < nLights; i++) {
+            Light *pLight = gLightList[i];
+
+            glm::vec3 boxPos = (pLight->type == POINT) ? pLight->position : glm::vec3(0.0, 0.0, 0.0) + glm::float32(4.0)*glm::normalize(pLight->direction);
             glm::mat4 modelLight = glm::mat4(glm::translate(glm::mat4(1.0f), boxPos));
             modelLight = glm::scale(modelLight, glm::vec3(0.1f));
-            glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(modelLight));
-            glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
+
+            glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"     ), 1, GL_FALSE, glm::value_ptr(modelLight));
+            glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"      ), 1, GL_FALSE, glm::value_ptr(view));
             glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-            glUniform4fv(glGetUniformLocation(shaderLight, "color"), 1, glm::value_ptr(glm::vec4((*lightList[i]).color, 0.9f)));
+            glUniform4fv      (glGetUniformLocation(shaderLight, "color"     ), 1,           glm::value_ptr(glm::vec4(pLight->color, 0.9f)));
 
             glBindVertexArray(VAO_LIGHT);
             glDrawArrays(GL_TRIANGLES, 0, 36);
@@ -604,7 +504,7 @@ void renderScene() {
     frameCounter++;
 }
 
-glm::mat4 getLightSpaceMatrix(Light* l) {
+glm::mat4 getLightSpaceMatrix(const Light* l) {
 
     glm::mat4 lightProjection;
     glm::mat4 lightView;
@@ -1094,4 +994,8 @@ void calculerEtAfficherMoyenneFPS(float fps, int tailleMax = 1000) {
 
 GLFWwindow* getwindow() {
     return window;
+}
+
+void Scene_AddLightPtr(Light *pLight) {
+    gLightList.push_back(pLight);
 }
