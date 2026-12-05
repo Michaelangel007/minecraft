@@ -54,7 +54,6 @@ bool shouldCloseTheApp();
 
 std::vector<float> computeNormals(const std::vector<float>& verts);
 std::vector<float> computeNormalsTexture(const std::vector<float>& verts);
-void calculerEtAfficherMoyenneFPS(float fps, int tailleMax);
 
 GLFWwindow* getwindow();
 

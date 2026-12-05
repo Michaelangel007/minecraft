@@ -25,11 +25,59 @@ const float SPEED = 60.0f;
 const float SENSITIVITY = 0.05f;
 const float ZOOM = 90.0f;
 
+struct RenderStats_t
+{
+    // This Frame
+    double lastFrame    = 0.0f;
+    double deltaSeconds = 0.0f;
+
+    // History
+    int   nNumKeptFrames = 60;
+    int   nMaxFrames;
+    float nMinFPS;
+    float nAvgFPS;
+    std::vector<float> aHistoryFrameTimesMS;
+    std::vector<float> aHistoryFramesPerSecond;
+
+    void AddFrameTime() {
+        double currentFrame = glfwGetTime();
+               deltaSeconds = currentFrame - lastFrame;
+               lastFrame    = currentFrame;
+
+        aHistoryFrameTimesMS   .push_back( 1000.f * deltaSeconds );
+        aHistoryFramesPerSecond.push_back(   1.0f / deltaSeconds );
+    }
+
+    void UpdateRenderStats(const int nMaxFrameEntries) {
+        const float nFrames  = static_cast<float>(aHistoryFramesPerSecond.size());
+
+        if (nFrames >= nMaxFrameEntries) {
+            float nTotalFPS = 0.0f;
+            float nMinFPS  = std::numeric_limits<float>::max();
+
+            for (const auto& nFPS : aHistoryFramesPerSecond) {
+                nTotalFPS += nFPS;
+                if (nFPS < nMinFPS) {
+                    nMinFPS = nFPS;
+                }
+            }
+            float nAvgFPS = nTotalFPS / nFrames;
+
+            this->nMinFPS = nMinFPS;
+            this->nAvgFPS = nAvgFPS;
+
+            aHistoryFrameTimesMS   .clear();
+            aHistoryFramesPerSecond.clear();
+        }
+    }
+};
 
 // An abstract camera class that processes input and calculates the corresponding Euler Angles, Vectors and Matrices for use in OpenGL
 class Camera
 {
 public:
+    RenderStats_t RenderStats;
+
     // camera Attributes
     glm::vec3 Position;
     glm::vec3 Front;

@@ -41,8 +41,6 @@ static unsigned int SCR_HEIGHT = 800;
 static float lastX = SCR_WIDTH / 2.0f;
 static float lastY = SCR_HEIGHT / 2.0f;
 static bool firstMouse = true;//set mouse coordinate to origine on first click
-static float deltaTime = 0.0f;
-static float lastFrame = 0.0f;
 static int frameCounter = 0;
 static float gamma = 1.0;
 static bool renderUI = true;
@@ -53,7 +51,6 @@ static unsigned int shaderProgramDepth;
 static unsigned int VAO_SKY;
 static unsigned int VAO_LIGHT;
 static unsigned int cubemapTexture;
-
 
 static std::vector<Light*> gLightList;
 
@@ -209,11 +206,17 @@ void setMeshAmbianteLightMult(Mesh* mesh, float ambianteLightMult) {
 }
 
 void renderScene() {
-    float currentFrame = static_cast<float>(glfwGetTime());
-    deltaTime = currentFrame - lastFrame;
-    lastFrame = currentFrame;
-    calculerEtAfficherMoyenneFPS(1.0f / deltaTime, 60);
-    //std::cout <<  deltaTime << std::endl;
+    camera.RenderStats.AddFrameTime();
+    camera.RenderStats.UpdateRenderStats( camera.RenderStats.nNumKeptFrames);
+    double nFrameTimeMS = 1000.f * camera.RenderStats.deltaSeconds;
+
+    //std::cout << "FPS: Avg=" << static_cast<int>(nAvgFPS)
+    //          << ", Min=" << static_cast<int>(minFPS) << std::endl;
+    printf( "FPS: Avg = %8.3f, Min = %8.3f, %6.3f ms\n",
+        camera.RenderStats.nAvgFPS,
+        camera.RenderStats.nMinFPS,
+        nFrameTimeMS
+    );
 
     processInput(window);
 
@@ -965,31 +968,6 @@ std::vector<float> computeNormalsTexture(const std::vector<float>& verts) {
     }
 
     return normals;
-}
-
-void calculerEtAfficherMoyenneFPS(float fps, int tailleMax = 1000) {
-    static std::vector<float> tableauFPS;
-
-    tableauFPS.push_back(fps);
-
-    if (tableauFPS.size() >= tailleMax) {
-        float somme = 0.0f;
-        float minFPS = std::numeric_limits<float>::max();
-
-        for (const auto& valeur : tableauFPS) {
-            somme += valeur;
-            if (valeur < minFPS) {
-                minFPS = valeur;
-            }
-        }
-
-        float moyenne = somme / tableauFPS.size();
-
-        std::cout << "FPS: Moyenne=" << static_cast<int>(moyenne)
-            << ", Min=" << static_cast<int>(minFPS) << std::endl;
-
-        tableauFPS.clear();
-    }
 }
 
 GLFWwindow* getwindow() {
