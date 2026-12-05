@@ -1229,6 +1229,8 @@ void processKey() {
             camera.ProcessKeyboard(DOWN, deltaTime);
         if (camera.upPressed)
             camera.ProcessKeyboard(UP, deltaTime);
+
+        updatePlayerChunkPositionOffset(); // Update position & offset based on camera position
     }
     else {
         glm::vec3 dPos = glm::vec3(0.0, 0.0, 0.0);
@@ -1338,7 +1340,7 @@ void processKey() {
         float posY = camera.Position.y + camera.Yspeed * deltaTime;
         bool isOnGround = false;
 
-        updatePlayerChunkPositionOffset(); // // Update position & offset based on camera position
+        updatePlayerChunkPositionOffset(); // Update position & offset based on camera position
         const int localX = camera.PlayerInChunkOffset.x;
         const int localZ = camera.PlayerInChunkOffset.z;
         ChunkKey chunkKey = camera.PlayerChunkKey;
