@@ -210,13 +210,16 @@ void renderScene() {
     camera.RenderStats.UpdateRenderStats( camera.RenderStats.nNumKeptFrames);
     double nFrameTimeMS = 1000.f * camera.RenderStats.deltaSeconds;
 
-    //std::cout << "FPS: Avg=" << static_cast<int>(nAvgFPS)
-    //          << ", Min=" << static_cast<int>(minFPS) << std::endl;
-    printf( "FPS: Avg = %8.3f, Min = %8.3f, %6.3f ms\n",
-        camera.RenderStats.nAvgFPS,
-        camera.RenderStats.nMinFPS,
-        nFrameTimeMS
-    );
+    // NOTE: Do NOT output every frame
+    // as excessive logging can cause a performance hit of ~60 FPS!
+    if (camera.RenderStats.bReady) {
+        camera.RenderStats.bReady = false;
+        printf( "FPS: Avg = %8.3f, Min = %8.3f, %6.3f ms\n",
+            camera.RenderStats.nAvgFPS,
+            camera.RenderStats.nMinFPS,
+            nFrameTimeMS
+        );
+    }
 
     processInput(window);
 

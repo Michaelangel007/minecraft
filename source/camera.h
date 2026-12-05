@@ -27,6 +27,8 @@ const float ZOOM = 90.0f;
 
 struct RenderStats_t
 {
+    bool bReady = false;
+
     // This Frame
     double lastFrame    = 0.0f;
     double deltaSeconds = 0.0f;
@@ -68,6 +70,7 @@ struct RenderStats_t
 
             aHistoryFrameTimesMS   .clear();
             aHistoryFramesPerSecond.clear();
+bReady = true;
         }
     }
 };
