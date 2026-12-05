@@ -2,8 +2,8 @@
 
 The following thing were cleaned up:
 
-1. Remove binaries executables from project
-2. Add binaries directory to .gitignore
+1. Add binary directoriest to .gitignore
+2. Remove binaries executables from project
 3. a) Rename `sources` to `data` directory.
    b) Update .vcxproject include assets path. i.e. `<None Include="sources\shaders\SkyboxFrag.glsl" />` to `<None Include="data\shaders\SkyboxFrag.glsl" />`
    c) Cleanup code using asset names to match. i.e. `setMeshTextureFile(chunk.opaqueMeshObj, "sources/textures/all.png");` to `setMeshTextureFile(chunk.opaqueMeshObj, "data/textures/all.png");`
