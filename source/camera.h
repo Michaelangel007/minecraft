@@ -25,6 +25,35 @@ const float SPEED = 60.0f;
 const float SENSITIVITY = 0.05f;
 const float ZOOM = 90.0f;
 
+struct RenderConfig_t
+{
+    // TODO: Oddball resolution. Should default to 16:9 like 1280x720 or 1920x1080 (need Alt-Enter)
+    unsigned int nScreenWidth = 1000;
+    unsigned int nScreenHeight = 800;
+    float        nScreenAspectRatio = 1.0;
+    float        nNearZ =   0.01f;
+    float        nFarZ  = 600.f;
+
+    float        nSkyboxNearZ =   0.1f;
+    float        nSkyboxFarZ  = 100.0f;
+
+    int   nFrameCounter = 0;
+    float nGamma = 1.0;
+    bool  bRenderUI = true;
+
+    // Shadows
+    int nNumFramesShadowsAmortized = 1; //min 1, max =~ 2
+
+    void UpdateScreenAspectRatio(const int& width, const int& height) {
+        nScreenWidth  = width;
+        nScreenHeight = height;
+
+        float nWidth  = static_cast<float>( width  );
+        float nHeight = static_cast<float>( height );
+        nScreenAspectRatio = nWidth / nHeight;
+    }
+};
+
 struct RenderStats_t
 {
     bool bReady = false;
@@ -79,7 +108,8 @@ bReady = true;
 class Camera
 {
 public:
-    RenderStats_t RenderStats;
+    RenderConfig_t RenderConfig;
+    RenderStats_t  RenderStats;
 
     // camera Attributes
     glm::vec3 Position;
@@ -97,8 +127,11 @@ public:
     float Zoom;
     float Yspeed;//for falling
 
-    // Render Config
-    int parityFrameShadowRender = 1; //min 1, max =~ 2
+    // Player Mouse Input
+    bool  bMouseIsFirstPosition = true;//set mouse coordinate to origine on first click
+    bool  bMousePlayerLookInvertY = false;
+    float lastX = 0.0f; // nScreenWidth / 2.0f;
+    float lastY = 0.0f; // nScreenHeight / 2.0f;
 
     // Player Block Selection
     glm::vec3  PlayerBlockTarget = glm::vec3(0.0,0.0,0.0);

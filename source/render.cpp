@@ -36,14 +36,6 @@ GLFWwindow* window = nullptr;
 extern Camera camera;
 
 
-static unsigned int SCR_WIDTH = 1000;
-static unsigned int SCR_HEIGHT = 800;
-static float lastX = SCR_WIDTH / 2.0f;
-static float lastY = SCR_HEIGHT / 2.0f;
-static bool firstMouse = true;//set mouse coordinate to origine on first click
-static int frameCounter = 0;
-static float gamma = 1.0;
-static bool renderUI = true;
 static unsigned int shaderSkybox;
 static unsigned int shaderLight;
 static unsigned int shaderProgram;
@@ -221,6 +213,10 @@ void renderScene() {
         );
     }
 
+    RenderConfig_t *pConfig   = &camera.RenderConfig;
+    const int SCREEN_WIDTH    = pConfig->nScreenWidth;
+    const int SCREEN_HEIGHT   = pConfig->nScreenHeight;
+
     processInput(window);
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -238,7 +234,7 @@ void renderScene() {
 
     for (int i = 0; i < nLights; i++) {
         Light *pLight = gLightList[i];
-        if (pLight->bCastsShadow && (frameCounter % camera.parityFrameShadowRender == 0)) {
+        if (pLight->bCastsShadow && (pConfig->nFrameCounter % pConfig->nNumFramesShadowsAmortized == 0)) {
             glUniformMatrix4fv(glGetUniformLocation(shaderProgramDepth, "lightSpaceMatrix"), 1, GL_FALSE, glm::value_ptr(getLightSpaceMatrix(pLight)));
             glViewport(0, 0, gLightList[i]->shadowWidth, gLightList[i]->shadowHeight);
             glBindFramebuffer(GL_FRAMEBUFFER, gLightList[i]->depthMapFBO);
@@ -285,7 +281,7 @@ void renderScene() {
     glCullFace(GL_BACK);
 
     // render scene with shadow mapping
-    glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);
+    glViewport(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glDepthMask(GL_FALSE); // Désactive l'écriture dans le depth buffer
@@ -294,13 +290,13 @@ void renderScene() {
 
     glUseProgram(shaderProgram);
 
-    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.01f, 600.0f);
+    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), pConfig->nScreenAspectRatio, pConfig->nNearZ, pConfig->nFarZ);
     glm::mat4 view = glm::lookAt(glm::vec3(0.0,0.0,0.0), glm::vec3(0.0, 0.0, 0.0) + camera.Front, camera.Up);
 
     glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
     glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
     glUniform3fv(glGetUniformLocation(shaderProgram, "viewPos"), 1, glm::value_ptr(glm::vec3(0.0, 0.0, 0.0)));
-    glUniform1f(glGetUniformLocation(shaderProgram, "gamma"), gamma);
+    glUniform1f(glGetUniformLocation(shaderProgram, "gamma"), pConfig->nGamma);
 
     int shadowIndex = 0;
     for (int i = 0; i < nLights; i++) {
@@ -467,7 +463,7 @@ void renderScene() {
 
     //render block target : //re use same thing as light
     //glUseProgram(shaderLight);
-    if (renderUI) {
+    if (pConfig->bRenderUI) {
         glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(glm::scale(glm::mat4(glm::translate(glm::mat4(1.0f), camera.PlayerBlockTarget + glm::vec3(0.5, 0.5, 0.5) - camera.Position)), glm::vec3(0.505f))));
         glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
         glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
@@ -491,7 +487,7 @@ void renderScene() {
     glDrawArrays(GL_TRIANGLES, 0, 36);
 
     //cube pointeur GUI
-    if (renderUI) {
+    if (pConfig->bRenderUI) {
         boxPos = glm::vec3(0.0, 0.0, 0.0) + camera.Front * glm::float32(0.1);
         billboardMatrix = glm::inverse(glm::lookAt(boxPos, glm::vec3(0.0, 0.0, 0.0), camera.Up));
         modelMatrix = billboardMatrix * glm::scale(glm::mat4(1.0f), glm::vec3(0.0007f));
@@ -507,7 +503,7 @@ void renderScene() {
 
     glfwSwapBuffers(window);
     glfwPollEvents();
-    frameCounter++;
+    pConfig->nFrameCounter++;
 }
 
 glm::mat4 getLightSpaceMatrix(const Light* l) {
@@ -653,10 +649,12 @@ unsigned int setupSkyboxVAO() {
 }
 
 void renderSkybox(unsigned int shader, unsigned int VAO, unsigned int cubemapTexture) {
+    RenderConfig_t *pConfig = &camera.RenderConfig;
+
     glDepthFunc(GL_LEQUAL);  // change la fonction de profondeur pour que la skybox passe le test quand z=1.0
     glUseProgram(shader);
     glm::mat4 view_skybox = glm::mat4(glm::mat3(camera.GetViewMatrix())); // Supprime la translation pour que la skybox ne bouge pas avec la cam�ra
-    glm::mat4 projection_skybox = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+    glm::mat4 projection_skybox = glm::perspective(glm::radians(camera.Zoom), pConfig->nScreenAspectRatio, pConfig->nSkyboxNearZ, pConfig->nSkyboxFarZ);
 
     glUniformMatrix4fv(glGetUniformLocation(shader, "view"), 1, GL_FALSE, glm::value_ptr(view_skybox));
     glUniformMatrix4fv(glGetUniformLocation(shader, "projection"), 1, GL_FALSE, glm::value_ptr(projection_skybox));
@@ -732,8 +730,7 @@ unsigned int loadCubemap(std::vector<std::string> faces)
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
-    SCR_WIDTH = width;
-    SCR_HEIGHT = height;
+    camera.RenderConfig.UpdateScreenAspectRatio( width, height );
 }
 
 int InitGLFW(GLFWwindow*& window, const char * nom) {
@@ -743,11 +740,12 @@ int InitGLFW(GLFWwindow*& window, const char * nom) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); 
 
-    window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, nom, NULL, NULL);
+    window = glfwCreateWindow( camera.RenderConfig.nScreenWidth, camera.RenderConfig.nScreenHeight, nom, NULL, NULL);
     if (!window) {
         glfwTerminate();
         return -1;
     }
+    camera.RenderConfig.UpdateScreenAspectRatio( camera.RenderConfig.nScreenWidth, camera.RenderConfig.nScreenHeight );
 
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
@@ -833,7 +831,7 @@ void processInput(GLFWwindow* window){
     static bool nPrevPressed = false;
     bool nCurrentPressed = glfwGetKey(window, GLFW_KEY_N) == GLFW_PRESS;
     if (nCurrentPressed && !nPrevPressed) {
-        renderUI = !renderUI;
+        camera.RenderConfig.bRenderUI = !camera.RenderConfig.bRenderUI;
     }
     nPrevPressed = nCurrentPressed;
 }
@@ -842,17 +840,19 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
 
-    if (firstMouse){
-        lastX = xpos;
-        lastY = ypos;
-        firstMouse = false;
+    if (camera.bMouseIsFirstPosition){
+        camera.lastX = xpos;
+        camera.lastY = ypos;
+        camera.bMouseIsFirstPosition = false;
     }
 
-    float xoffset = xpos - lastX;
-    float yoffset = lastY - ypos; // reversed since y-coordinates go from bottom to top
+    float xoffset = xpos         - camera.lastX;
+    float yoffset = camera.bMousePlayerLookInvertY
+                  ? ypos         - camera.lastY
+                  : camera.lastY - ypos;         // reversed since y-coordinates go from bottom to top
 
-    lastX = xpos;
-    lastY = ypos;
+    camera.lastX = xpos;
+    camera.lastY = ypos;
 
     camera.ProcessMouseMovement(xoffset, yoffset);
 }
