@@ -1,4 +1,6 @@
 #pragma once
+#ifndef MESH_H_INCLUDE
+#define MESH_H_INCLUDE
 
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
@@ -43,3 +45,5 @@ void addXNegFace  (std::vector<float>& vertices, int ix, int iy, int iz, float u
 void addZPosFace  (std::vector<float>& vertices, int ix, int iy, int iz, float u, float v);
 void addZNegFace  (std::vector<float>& vertices, int ix, int iy, int iz, float u, float v);
 void addPlantFace (std::vector<float>& vertices, int ix, int iy, int iz, float u, float v);
+
+#endif // MESH_H_INCLUDE
