@@ -59,13 +59,20 @@ static std::vector<Light*> lightList;
 
 static glm::vec3 blockTargetPos = glm::vec3(0.0,0.0,0.0);
 
+// Prototypes
+
+    // Callbacks
+    void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+    void mouse_callback(GLFWwindow* window, double xpos, double ypos);
+    void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+
+    unsigned int loadCubemap(std::vector<std::string> faces);
 
 void SetupRender(const char * nom, Camera* cam) {
     if (InitGLFW(window, nom) == -1) std::cout << "Erreur in init GLFW" << std::endl;
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glEnable(GL_DEPTH_TEST);
     glfwSwapInterval(0);
-
 
     shaderSkybox = ShaderLoader(shaderPathSkyBoxVert, shaderPathSkyBoxFrag);
     shaderLight = ShaderLoader(shaderPathLightVert, shaderPathLightFrag);
@@ -1089,10 +1096,6 @@ void calculerEtAfficherMoyenneFPS(float fps, int tailleMax = 1000) {
 
 GLFWwindow* getwindow() {
     return window;
-}
-
-Camera getCamera() {
-    return camera;
 }
 
 void updateBlockTarget(glm::vec3 Pos) {
