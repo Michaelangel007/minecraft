@@ -35,9 +35,6 @@ glm::ivec3 solidBlockPos;
 glm::ivec3 airBlockPos;
 signed char currentBlock = BLOCK_STONE;
 
-float deltaTime = 0.0f;
-float lastFrame = 0.0f;
-
 bool flyMode = true;
 float playerHeight = 1.8f;
 
@@ -1192,6 +1189,8 @@ void processClick() {
 }
 
 void processKey() {
+    const float deltaTime = (float) camera.RenderStats.nRenderFrame_DeltaSeconds;
+
     if (camera.key1Pressed) currentBlock = BLOCK_STONE;
     if (camera.key2Pressed) currentBlock = BLOCK_GLASS;
     if (camera.key3Pressed) currentBlock = BLOCK_OAK_PLANK;
@@ -1441,9 +1440,7 @@ int main() {
     updatePlayerChunkPositionOffset();
 
     while (shouldCloseTheApp()) {
-        float currentFrame = static_cast<float>(glfwGetTime());
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
+        camera.RenderStats.AddGameFrameTime();
 
         //setLightDirection(sun, glm::vec3(-3.0f + glm::cos(glfwGetTime())*2.0, 3.8f + glm::sin(glfwGetTime()) * 2.0, -5.0f));
         //cout << camera.Position.y << endl;

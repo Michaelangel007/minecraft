@@ -59,8 +59,13 @@ struct RenderStats_t
     bool bReady = false;
 
     // This Frame
-    double lastFrame    = 0.0f;
-    double deltaSeconds = 0.0f;
+    double nGameFrame_NextTimeStamp = 0.0;
+    double nGameFrame_PrevTimeStamp = 0.0;
+    double nGameFrame_DeltaSeconds  = 0.0;
+
+    double nRenderFrame_NextTimeStamp = 0.0;
+    double nRenderFrame_PrevTimeStamp = 0.0;
+    double nRenderFrame_DeltaSeconds  = 0.0;
 
     // History
     int   nNumKeptFrames = 60;
@@ -70,13 +75,21 @@ struct RenderStats_t
     std::vector<float> aHistoryFrameTimesMS;
     std::vector<float> aHistoryFramesPerSecond;
 
-    void AddFrameTime() {
-        double currentFrame = glfwGetTime();
-               deltaSeconds = currentFrame - lastFrame;
-               lastFrame    = currentFrame;
+    void AddGameFrameTime() {
+        nGameFrame_NextTimeStamp = glfwGetTime();
+        nGameFrame_DeltaSeconds  = nGameFrame_NextTimeStamp - nGameFrame_PrevTimeStamp;
+        nGameFrame_NextTimeStamp = nGameFrame_NextTimeStamp;
+    }
 
-        aHistoryFrameTimesMS   .push_back( 1000.f * deltaSeconds );
-        aHistoryFramesPerSecond.push_back(   1.0f / deltaSeconds );
+    void AddRenderFrameTime() {
+        nRenderFrame_NextTimeStamp = glfwGetTime();
+        nRenderFrame_DeltaSeconds  = nRenderFrame_NextTimeStamp - nRenderFrame_PrevTimeStamp;
+        nRenderFrame_PrevTimeStamp = nRenderFrame_NextTimeStamp;
+
+        const float nDeltaSeconds = static_cast<float>(nRenderFrame_DeltaSeconds);
+
+        aHistoryFrameTimesMS   .push_back( 1000.f * nDeltaSeconds );
+        aHistoryFramesPerSecond.push_back(   1.0f / nDeltaSeconds );
     }
 
     void UpdateRenderStats(const int nMaxFrameEntries) {

@@ -198,9 +198,9 @@ void setMeshAmbianteLightMult(Mesh* mesh, float ambianteLightMult) {
 }
 
 void renderScene() {
-    camera.RenderStats.AddFrameTime();
+    camera.RenderStats.AddRenderFrameTime();
     camera.RenderStats.UpdateRenderStats( camera.RenderStats.nNumKeptFrames);
-    double nFrameTimeMS = 1000.f * camera.RenderStats.deltaSeconds;
+    double nFrameTimeMS = 1000.f * camera.RenderStats.nRenderFrame_DeltaSeconds;
 
     // NOTE: Do NOT output every frame
     // as excessive logging can cause a performance hit of ~60 FPS!
