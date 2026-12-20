@@ -11,6 +11,20 @@
 #include "mesh.h"
 #include "render.hpp"
 
+void GL_ERROR() {
+    GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        printf( "ERROR: OpenGL: %08X\n", error );
+        switch (error) {
+            case GL_INVALID_OPERATION:
+                printf( "INVALID OPERATION\n" );
+                break;
+            default:
+                break;
+        }
+    }
+}
+
 GLuint hTextureAtlas = 0;
 
 std::vector<std::string> SkyBoxFaces {

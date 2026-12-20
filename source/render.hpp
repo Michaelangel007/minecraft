@@ -59,4 +59,7 @@ GLFWwindow* getwindow();
 
 void Scene_AddLightPtr(Light* pLight);
 
+// Check for OpenGL Errors
+void GL_ERROR();
+
 #endif // RENDER_HPP
