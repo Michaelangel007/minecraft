@@ -10,6 +10,7 @@
 #include <stb_image.h>
 #include "mesh.h"
 #include "render.hpp"
+#include "shader.h"
 
 void GL_ERROR() {
     GLenum error = glGetError();
@@ -36,18 +37,8 @@ std::vector<std::string> SkyBoxFaces {
     "data/skybox/nz.jpg"  // back
 };
 
-const char* shaderPathSkyBoxVert = "data/shaders/SkyboxVertex.glsl";
-const char* shaderPathSkyBoxFrag = "data/shaders/SkyboxFrag.glsl";
-const char* shaderPathLightVert = "data/shaders/LightVertex.glsl";
-const char* shaderPathLightFrag = "data/shaders/LightFrag.glsl";
-const char* shaderPathMainVert = "data/shaders/MainVertex.glsl";
-const char* shaderPathMainFrag = "data/shaders/MainFrag.glsl";
-const char* shaderPathDepthVert = "data/shaders/DepthShadowVertex.glsl";
-const char* shaderPathDepthFrag = "data/shaders/DepthShadowFrag.glsl";
-
 GLFWwindow* window = nullptr;
 extern Camera camera;
-
 
 static unsigned int shaderSkybox;
 static unsigned int shaderLight;
@@ -74,10 +65,14 @@ void SetupRender(const char * nom, Camera* cam) {
     glEnable(GL_DEPTH_TEST);
     glfwSwapInterval(0);
 
-    shaderSkybox = ShaderLoader(shaderPathSkyBoxVert, shaderPathSkyBoxFrag);
-    shaderLight = ShaderLoader(shaderPathLightVert, shaderPathLightFrag);
-    shaderProgram = ShaderLoader(shaderPathMainVert, shaderPathMainFrag);
-    shaderProgramDepth = ShaderLoader(shaderPathDepthVert, shaderPathDepthFrag);
+    const ShaderSource_t *pShaderSources = &gaShaderSources[0];
+    for( int iShader = 0; iShader < NUM_SHADERS; iShader++, pShaderSources++ )
+        gaShaders[ iShader ].ShaderLoad( pShaderSources );
+
+    shaderSkybox       = gaShaders[ SHADER_SKYBOX              ].hProgram;
+    shaderLight        = gaShaders[ SHADER_LIGHT               ].hProgram;
+    shaderProgram      = gaShaders[ SHADER_TERRAIN_SANS_SHADOW ].hProgram;
+    shaderProgramDepth = gaShaders[ SHADER_TERRAIN_WITH_SHADOW ].hProgram;
 
     cubemapTexture = loadCubemap(SkyBoxFaces);
 
@@ -872,70 +867,6 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn){
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset){
     camera.ProcessMouseScroll(static_cast<float>(yoffset));
-}
-
-char* charger_shader(const char* filePath) {
-    std::ifstream shaderFile(filePath);
-    if (!shaderFile.is_open()) {
-        std::cerr << "Erreur : impossible d'ouvrir le fichier shader " << filePath << std::endl;
-        return nullptr;
-    }
-
-    std::stringstream buffer;
-    buffer << shaderFile.rdbuf();
-    std::string shaderCode = buffer.str();
-
-    char* shaderSource = new char[shaderCode.size() + 1];
-    std::copy(shaderCode.begin(), shaderCode.end(), shaderSource);
-    shaderSource[shaderCode.size()] = '\0'; // Terminaison avec '\0'
-
-    return shaderSource;
-}
-
-unsigned int ShaderLoader(const char* VertexShader, const char* FragmentShader) {
-    char infoLog[512];
-    int success;
-
-    // --- VERTEX SHADER ---
-    char* vertexShaderSource = charger_shader(VertexShader);
-    unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-    glCompileShader(vertexShader);
-
-    glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-        std::cerr << "Erreur compilation VERTEX shader (" << VertexShader << "):\n" << infoLog << std::endl;
-    }
-
-    // --- FRAGMENT SHADER ---
-    char* fragmentShaderSource = charger_shader(FragmentShader);
-    unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-    glCompileShader(fragmentShader);
-
-    glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-    if (!success) {
-        glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-        std::cerr << "Erreur compilation FRAGMENT shader (" << FragmentShader << "):\n" << infoLog << std::endl;
-    }
-
-    // --- SHADER PROGRAM ---
-    unsigned int shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-
-    glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-    if (!success) {
-        glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-        std::cerr << "Erreur linkage du shader program:\n" << infoLog << std::endl;
-    }
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-
-    return shaderProgram;
 }
 
 bool shouldCloseTheApp() {

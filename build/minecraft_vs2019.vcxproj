@@ -153,6 +153,7 @@
     <ClCompile Include="..\source\mesh.cpp" />
     <ClCompile Include="..\source\minecraft.cpp" />
     <ClCompile Include="..\source\render.cpp" />
+    <ClCompile Include="..\source\shader.cpp" />
     <ClCompile Include="..\source\structure.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -164,6 +165,7 @@
     <ClInclude Include="..\source\light.h" />
     <ClInclude Include="..\source\mesh.h" />
     <ClInclude Include="..\source\render.hpp" />
+    <ClInclude Include="..\source\shader.h" />
     <ClInclude Include="..\stb\stb_image.h" />
     <ClInclude Include="..\source\structure.h" />
   </ItemGroup>
