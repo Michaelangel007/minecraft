@@ -1,5 +1,5 @@
 #version 330 core
-
+// DepthShadowFrag.glsl
 
 in vec2 TextCoord;
 uniform int enableTexture;

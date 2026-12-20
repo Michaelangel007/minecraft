@@ -1,4 +1,6 @@
 #version 330 core
+// DepthShadowVertex.glsl
+
 layout(location = 0) in vec3 aPos;
 layout(location = 2) in vec2 aTextCoord;
 

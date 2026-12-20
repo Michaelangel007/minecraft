@@ -1,4 +1,5 @@
 #version 330 core
+// LightFrag.glsl
 
 out vec4 FragColor;
 

@@ -1,4 +1,6 @@
 #version 330 core
+// SkyboxFragl.glsl
+
 out vec4 FragColor;
 
 in vec3 TexCoords;

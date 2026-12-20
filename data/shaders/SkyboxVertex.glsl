@@ -1,5 +1,6 @@
-// SkyboxVertex.glsl
 #version 330 core
+// SkyboxVertex.glsl
+
 layout(location = 0) in vec3 aPos;
 
 uniform mat4 view;
