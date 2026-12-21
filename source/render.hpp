@@ -43,7 +43,7 @@ void updateMeshTexture(Mesh* mesh, std::vector<float> vertices);
 void setMeshPosition(Mesh* mesh, const glm::vec3& position);
 void setMeshColor(Mesh* mesh, const glm::vec4& color);
 void setMeshShininess(Mesh* mesh, int shininess);
-void setMeshAmbianteLightMult(Mesh* mesh, float ambianteLightMult);
+void setMeshAmbientIntensity(Mesh* mesh, float value);
 unsigned int setupSkyboxVAO();
 unsigned int setupLightVAO();
 

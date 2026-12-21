@@ -20,7 +20,7 @@ struct LightUniformLocations_t {
     GLint position         = -1;
     GLint direction        = -1;
     GLint lightType        = -1;
-    GLint ambient          = -1;
+    GLint ambient          = -1; // Color
     GLint diffuse          = -1;
     GLint specular         = -1;
     GLint distance         = -1;

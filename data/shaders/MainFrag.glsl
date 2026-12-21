@@ -28,7 +28,7 @@ in VS_OUT{
 struct Material {
     vec4      color;
     int       shininess;
-    float     ambianteLightMult;
+    float     nAmbientIntensity;
     int       enableTexture;
     sampler2D text;
 };
@@ -81,7 +81,7 @@ vec3 computeLight(Light l, vec3 lightDir, vec3 viewDir, float shadow) {
     result += max(dot(fs_in.Normal, lightDir), 0.0) * l.diffuse;
     result += pow(max(dot(viewDir, reflectDir), 0.0), mat.shininess) * l.specular;
     result *= 1.0 - shadow;
-    result += l.ambient*mat.ambianteLightMult;
+    result += l.ambient * mat.nAmbientIntensity;
 
     if (l.distance != -1.0) {
         float d = length(l.position - fs_in.FragPos);

@@ -12,26 +12,26 @@
     GLuint Shader_t::shShaderLastProgram = 0;
 
     std::array<UniformDescription_t, MAX_UNIFORM_VARS> Shader_t::saShaderUniformDesc = {{
-          { -1, "model"               , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_MODEL       glUniformMatrix4fv
-        , { -1, "view"                , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_VIEW        glUniformMatrix4fv
-        , { -1, "projection"          , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_PROJ        glUniformMatrix4fv
-        , { -1, "lightSpaceMatrix"    , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_LIGHT_SPACE glUniformMatrix4fv
-        , { -1, "viewPos"             , UNIFORM_VECTOR_3FV } // UNIFORM_VAR_VIEW_POS           glUniform3fv
-        , { -1, "gamma"               , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_GAMMA              glUniform1f
-        , { -1, "numLights"           , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_NUM_LIGHTS         glUniform1i
-        , { -1, "enableTexture"       , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_TEXTURE     glUniform1i
-        , { -1, "enableWind"          , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_WIND        glUniform1i
-        , { -1, "time"                , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_TIME               glUniform1f
-        , { -1, "windStrength"        , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_WIND_STRENGTH      glUniform1f
-        , { -1, "windDirection"       , UNIFORM_SCALAR_3F  } // UNIFORM_VAR_WIND_DIRECTION     glUniform3f
-        , { -1, "mat.color"           , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_MAT_COLOR          glUniform4fv
-        , { -1, "mat.shininess"       , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_SHININESS      glUniform1i
-        , { -1, "mat.ambiantLightMult", UNIFORM_SCALAR_1F  } // UNIFORM_VAR_MAT_AMBIENT_MULT   glUniform1f
-        , { -1, "mat.enableTexture"   , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_ENABLE_TEXTURE glUniform1i
-        , { -1, "mat.text"            , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_TEXT           glUniform1i (sampler2D unit)
-        , { -1, "color"               , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_COLOR              glUniform4fv
-        , { -1, "text"                , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_TEXTURE            glUniform1i (sampler2D unit)
-        , { -1, "skybox"              , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_SKYBOX             glUniform1i (samplerCube unit)
+          { -1, "model"                , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_MODEL       glUniformMatrix4fv
+        , { -1, "view"                 , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_VIEW        glUniformMatrix4fv
+        , { -1, "projection"           , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_PROJ        glUniformMatrix4fv
+        , { -1, "lightSpaceMatrix"     , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_LIGHT_SPACE glUniformMatrix4fv
+        , { -1, "viewPos"              , UNIFORM_VECTOR_3FV } // UNIFORM_VAR_VIEW_POS           glUniform3fv
+        , { -1, "gamma"                , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_GAMMA              glUniform1f
+        , { -1, "numLights"            , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_NUM_LIGHTS         glUniform1i
+        , { -1, "enableTexture"        , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_TEXTURE     glUniform1i
+        , { -1, "enableWind"           , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_WIND        glUniform1i
+        , { -1, "time"                 , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_TIME               glUniform1f
+        , { -1, "windStrength"         , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_WIND_STRENGTH      glUniform1f
+        , { -1, "windDirection"        , UNIFORM_SCALAR_3F  } // UNIFORM_VAR_WIND_DIRECTION     glUniform3f
+        , { -1, "mat.color"            , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_MAT_COLOR          glUniform4fv
+        , { -1, "mat.shininess"        , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_SHININESS      glUniform1i
+        , { -1, "mat.nAmbientIntensity", UNIFORM_SCALAR_1F  } // UNIFORM_VAR_MAT_AMBIENT_MULT   glUniform1f
+        , { -1, "mat.enableTexture"    , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_ENABLE_TEXTURE glUniform1i
+        , { -1, "mat.text"             , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_TEXT           glUniform1i (sampler2D unit)
+        , { -1, "color"                , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_COLOR              glUniform4fv
+        , { -1, "text"                 , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_TEXTURE            glUniform1i (sampler2D unit)
+        , { -1, "skybox"               , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_SKYBOX             glUniform1i (samplerCube unit)
     }};
 
     struct ShaderSource_t {

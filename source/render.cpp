@@ -160,7 +160,7 @@ Mesh* setupMeshTexture(std::vector<float> vertices, const glm::vec3& position, b
     mesh->model = glm::mat4(glm::translate(glm::mat4(1.0f), position));
     mesh->color = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
     mesh->shininess = 32;
-    mesh->ambianteLightMult = 0.8f;
+    mesh->nAmbientIntensity = 0.8f;
     mesh->enableTexture = true;
 
          if ( IsPlant                   ) gMeshList[ MESH_TYPE_PLANT                    ].push_back(mesh);
@@ -200,9 +200,9 @@ void setMeshShininess(Mesh* mesh, int shininess) {
     mesh->shininess = shininess;
 }
 
-void setMeshAmbianteLightMult(Mesh* mesh, float ambianteLightMult) {
+void setMeshAmbientIntensity(Mesh* mesh, float value) {
     if (mesh == nullptr) return;
-    mesh->ambianteLightMult = ambianteLightMult;
+    mesh->nAmbientIntensity = value;
 }
 
 void renderScene() {
@@ -347,7 +347,7 @@ void renderScene() {
         glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(glm::translate(pMesh->model, -camera.Position) ));
         glUniform4fv(glGetUniformLocation(shaderProgram, "mat.color"), 1, glm::value_ptr(pMesh->color));
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.shininess"), pMesh->shininess);
-        glUniform1f(glGetUniformLocation(shaderProgram, "mat.ambianteLightMult"), pMesh->ambianteLightMult);
+        glUniform1f(glGetUniformLocation(shaderProgram, "mat.nAmbientIntensity"), pMesh->nAmbientIntensity);
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.enableTexture"), 0);
         if (pMesh->enableTexture) {
             glActiveTexture(GL_TEXTURE0 + TextureIndex);
@@ -367,7 +367,7 @@ void renderScene() {
         glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(glm::translate(pMesh->model, -camera.Position)));
         glUniform4fv(glGetUniformLocation(shaderProgram, "mat.color"), 1, glm::value_ptr(pMesh->color));
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.shininess"), pMesh->shininess);
-        glUniform1f(glGetUniformLocation(shaderProgram, "mat.ambianteLightMult"), pMesh->ambianteLightMult);
+        glUniform1f(glGetUniformLocation(shaderProgram, "mat.nAmbientIntensity"), pMesh->nAmbientIntensity);
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.enableTexture"), 0);
         if (pMesh->enableTexture) {
             glActiveTexture(GL_TEXTURE0 + TextureIndex);
@@ -393,7 +393,7 @@ void renderScene() {
 
         glUniform4fv(glGetUniformLocation(shaderProgram, "mat.color"), 1, glm::value_ptr(pMesh->color));
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.shininess"), pMesh->shininess);
-        glUniform1f(glGetUniformLocation(shaderProgram, "mat.ambianteLightMult"), pMesh->ambianteLightMult);
+        glUniform1f(glGetUniformLocation(shaderProgram, "mat.nAmbientIntensity"), pMesh->nAmbientIntensity);
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.enableTexture"), 0);
         if (pMesh->enableTexture) {
             glActiveTexture(GL_TEXTURE0 + TextureIndex);
@@ -415,7 +415,7 @@ void renderScene() {
         glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(glm::translate(pMesh->model, -camera.Position)));
         glUniform4fv(glGetUniformLocation(shaderProgram, "mat.color"), 1, glm::value_ptr(pMesh->color));
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.shininess"), pMesh->shininess);
-        glUniform1f(glGetUniformLocation(shaderProgram, "mat.ambianteLightMult"), pMesh->ambianteLightMult);
+        glUniform1f(glGetUniformLocation(shaderProgram, "mat.nAmbientIntensity"), pMesh->nAmbientIntensity);
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.enableTexture"), 0);
         if (pMesh->enableTexture) {
             glActiveTexture(GL_TEXTURE0 + TextureIndex);
@@ -435,7 +435,7 @@ void renderScene() {
         glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(glm::translate(pMesh->model, -camera.Position)));
         glUniform4fv(glGetUniformLocation(shaderProgram, "mat.color"), 1, glm::value_ptr(pMesh->color));
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.shininess"), pMesh->shininess);
-        glUniform1f(glGetUniformLocation(shaderProgram, "mat.ambianteLightMult"), pMesh->ambianteLightMult);
+        glUniform1f(glGetUniformLocation(shaderProgram, "mat.nAmbientIntensity"), pMesh->nAmbientIntensity);
         glUniform1i(glGetUniformLocation(shaderProgram, "mat.enableTexture"), 0);
         if (pMesh->enableTexture) {
             glActiveTexture(GL_TEXTURE0 + TextureIndex);

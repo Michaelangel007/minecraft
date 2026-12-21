@@ -7,20 +7,20 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-// Structure Mesh
 struct Mesh {
-    unsigned int VAO;
-    unsigned int VBO;
-    unsigned int VBONorm;
-    GLuint hTextureId;
+    GLuint             VAO;
+    GLuint             VBO;
+    GLuint             VBONorm;
+    GLuint             hTextureId;
     std::vector<float> vertices;
     std::vector<float> normales;
-    glm::mat4 model;
 
-    glm::vec4 color;
-    float ambianteLightMult;
-    int shininess;
-    bool enableTexture;
+    // Mirror shader uniforms
+    glm::mat4          model;
+    glm::vec4          color;
+    float              nAmbientIntensity;
+    int                shininess;
+    bool               enableTexture;
 };
 
 typedef std::vector<Mesh*> MeshList_t;
