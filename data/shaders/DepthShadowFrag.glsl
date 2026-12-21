@@ -2,7 +2,7 @@
 // DepthShadowFrag.glsl
 
 in vec2 TextCoord;
-uniform int enableTexture;
+uniform int       enableTexture;
 uniform sampler2D text;
 
 out vec4 FragColor;

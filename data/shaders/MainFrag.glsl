@@ -26,14 +26,12 @@ in VS_OUT{
 } fs_in;
 
 struct Material {
-    vec4 color;
-    int shininess;
-    float ambianteLightMult;
-    int enableTexture;
+    vec4      color;
+    int       shininess;
+    float     ambianteLightMult;
+    int       enableTexture;
     sampler2D text;
 };
-
-
 
 #define MAX_LIGHTS 8
 #define MAX_SHADOWS 4
