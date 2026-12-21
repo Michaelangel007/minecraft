@@ -2,9 +2,9 @@
 
 const char *FACE_NAME[NUM_FACES] = {
       "E (+X)"
-    , "N (+Z)"
+    , "N (-Z)"
     , "W (-X)"
-    , "S (-Z)"
+    , "S (+Z)"
     , "U (+Y)"
     , "D (-Y)"
 };
@@ -20,8 +20,8 @@ const char* getFacingName(const Facing_e face) {
     switch (face) {
         case FACING_E: return "E (+X)";
         case FACING_W: return "W (-X)";
-        case FACING_N: return "N (+Z)";
-        case FACING_S: return "S (-Z)";
+        case FACING_N: return "N (-Z)";
+        case FACING_S: return "S (+Z)";
         case FACING_U: return "U (+Y)";
         case FACING_D: return "D (-Y)";
         default:       return "NONE";

@@ -2,9 +2,9 @@
 
 enum Face_e {
       FACE_E // +X
-    , FACE_N // +Z
+    , FACE_N // -Z
     , FACE_W // -X
-    , FACE_S // -Z
+    , FACE_S // +Z
     , FACE_U // +Y
     , FACE_D // -Y
     , NUM_FACES
