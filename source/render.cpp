@@ -68,8 +68,7 @@ void SetupRender(const char * nom, Camera* cam) {
     glEnable(GL_DEPTH_TEST);
     glfwSwapInterval(0);
 
-    for( int iShader = 0; iShader < NUM_SHADERS; iShader++ )
-        gaShaders[ iShader ].ShaderLoad( (ShaderTypes_e) iShader );
+    Shader_t::InitShaders();
 
     shaderLight        = gaShaders[ SHADER_LIGHT               ].hProgram;
     shaderProgram      = gaShaders[ SHADER_TERRAIN_SANS_SHADOW ].hProgram;

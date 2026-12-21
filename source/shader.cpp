@@ -266,6 +266,10 @@ void Shader_t::getUniforms(const ShaderTypes_e iShader) {
     }
 }
 
+void Shader_t::InitShaders() {
+    for( int iShader = 0; iShader < NUM_SHADERS; iShader++ )
+        gaShaders[ iShader ].ShaderLoad( (ShaderTypes_e) iShader );
+}
 
 bool Shader_t::ShaderLoad( const ShaderTypes_e iShader ) {
     assert( iShader < NUM_SHADERS );

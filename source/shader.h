@@ -88,6 +88,8 @@ struct UniformDescription_t {
 class Shader_t {
 
 public:
+    static void InitShaders();
+
     bool   ShaderLoad( const ShaderTypes_e iShader );
 
     void   ShaderBegin() {
