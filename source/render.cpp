@@ -664,7 +664,7 @@ void renderSkybox(ShaderTypes_e eShader, unsigned int VAO, unsigned int cubemapT
     glDepthFunc(GL_LEQUAL);  // change la fonction de profondeur pour que la skybox passe le test quand z=1.0
 
     glm::mat4 view_skybox = glm::mat4(glm::mat3(camera.GetViewMatrix())); // Supprime la translation pour que la skybox ne bouge pas avec la cam�ra
-    glm::mat4 projection_skybox = glm::perspective(
+    glm::mat4 proj_skybox = glm::perspective(
         glm::radians(camera.Zoom),
         pConfig->nScreenAspectRatio,
         pConfig->nSkyboxNearZ,
@@ -672,15 +672,12 @@ void renderSkybox(ShaderTypes_e eShader, unsigned int VAO, unsigned int cubemapT
     );
 
     Shader_t& shader = gaShaders[ eShader ];
-    const GLint hViewMatrix = shader.aUniformHandles[UNIFORM_VAR_MATRIX_VIEW];
-    const GLint hProjMatrix = shader.aUniformHandles[UNIFORM_VAR_MATRIX_PROJ];
-    const GLint hSkyCubemap = shader.aUniformHandles[UNIFORM_VAR_SKYBOX     ];
+    const GLint hSkyCubemap = shader.aUniformHandles[UNIFORM_VAR_SKYBOX];
     const int   SKYBOX_TEXTURE_UNIT = 0;
 
     shader.ShaderBegin();
-
-        glUniformMatrix4fv(hViewMatrix, 1, GL_FALSE, glm::value_ptr(view_skybox));
-        glUniformMatrix4fv(hProjMatrix, 1, GL_FALSE, glm::value_ptr(projection_skybox));
+        shader.setUniformMatrix(UNIFORM_VAR_MATRIX_VIEW, glm::value_ptr(view_skybox));
+        shader.setUniformMatrix(UNIFORM_VAR_MATRIX_PROJ, glm::value_ptr(proj_skybox));
 
         // Lier la texture du cubemap
         glActiveTexture(GL_TEXTURE0 + SKYBOX_TEXTURE_UNIT);
@@ -692,9 +689,9 @@ void renderSkybox(ShaderTypes_e eShader, unsigned int VAO, unsigned int cubemapT
 
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 36);
-        glDepthFunc(GL_LESS); //fonction de profondeur par defaut
-
     shader.ShaderEnd();
+
+    glDepthFunc(GL_LESS); //fonction de profondeur par defaut
 
     // Unbind cube map
     glBindTexture(GL_TEXTURE_CUBE_MAP, 0);

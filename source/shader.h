@@ -119,6 +119,12 @@ public:
         glUniform1i( key, value );
     }
 
+    void setUniformMatrix(const UniformVariable_e var, float* values) {
+        assertUniformVar( var, UNIFORM_MATRIX_4FV );
+        GLuint key = aUniformHandles[ var ];
+        glUniformMatrix4fv(key, 1, GL_FALSE, values);
+    }
+
 private:
     void cacheArrayUniforms();
     void cacheUniform(const UniformVariable_e var);
