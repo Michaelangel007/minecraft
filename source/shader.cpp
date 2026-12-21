@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+#include <array>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -8,16 +9,45 @@
 #include "render.hpp"
 
 // Private
-	GLuint ghShaderLastProgram = 0;
+    GLuint Shader_t::shShaderLastProgram = 0;
+
+    std::array<UniformDescription_t, MAX_UNIFORM_VARS> Shader_t::saShaderUniformDesc = {{
+          { -1, "model"               , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_MODEL       glUniformMatrix4fv
+        , { -1, "view"                , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_VIEW        glUniformMatrix4fv
+        , { -1, "projection"          , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_PROJ        glUniformMatrix4fv
+        , { -1, "lightSpaceMatrix"    , UNIFORM_MATRIX_4FV } // UNIFORM_VAR_MATRIX_LIGHT_SPACE glUniformMatrix4fv
+        , { -1, "viewPos"             , UNIFORM_VECTOR_3FV } // UNIFORM_VAR_VIEW_POS           glUniform3fv
+        , { -1, "gamma"               , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_GAMMA              glUniform1f
+        , { -1, "numLights"           , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_NUM_LIGHTS         glUniform1i
+        , { -1, "enableTexture"       , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_TEXTURE     glUniform1i
+        , { -1, "enableWind"          , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_ENABLE_WIND        glUniform1i
+        , { -1, "time"                , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_TIME               glUniform1f
+        , { -1, "windStrength"        , UNIFORM_SCALAR_1F  } // UNIFORM_VAR_WIND_STRENGTH      glUniform1f
+        , { -1, "windDirection"       , UNIFORM_SCALAR_3F  } // UNIFORM_VAR_WIND_DIRECTION     glUniform3f
+        , { -1, "mat.color"           , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_MAT_COLOR          glUniform4fv
+        , { -1, "mat.shininess"       , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_SHININESS      glUniform1i
+        , { -1, "mat.ambiantLightMult", UNIFORM_SCALAR_1F  } // UNIFORM_VAR_MAT_AMBIENT_MULT   glUniform1f
+        , { -1, "mat.enableTexture"   , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_ENABLE_TEXTURE glUniform1i
+        , { -1, "mat.text"            , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_MAT_TEXT           glUniform1i (sampler2D unit)
+        , { -1, "color"               , UNIFORM_VECTOR_4FV } // UNIFORM_VAR_COLOR              glUniform4fv
+        , { -1, "text"                , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_TEXTURE            glUniform1i (sampler2D unit)
+        , { -1, "skybox"              , UNIFORM_SCALAR_1I  } // UNIFORM_VAR_SKYBOX             glUniform1i (samplerCube unit)
+    }};
+
+    struct ShaderSource_t {
+        const char *pVertexFileName;
+        const char *pFragmentFileName;
+    };
+
+    const static ShaderSource_t gaShaderSources[ NUM_SHADERS ] = {
+              { "SkyboxVertex.glsl"     , "SkyboxFrag.glsl"      } // SHADER_SKYBOX
+            , { "LightVertex.glsl"      , "LightFrag.glsl"       } // SHADER_LIGHT
+            , { "MainVertex.glsl"       , "MainFrag.glsl"        } // SHADER_TERRAIN_SANS_SHADOW
+            , { "DepthShadowVertex.glsl", "DepthShadowFrag.glsl" } // SHADER_TERRAIN_WITH_SHADOW
+        };
 
 // Globals
     Shader_t       gaShaders      [ NUM_SHADERS ];
-    ShaderSource_t gaShaderSources[ NUM_SHADERS ] = {
-          { "SkyboxVertex.glsl"     , "SkyboxFrag.glsl"      } // SHADER_SKYBOX
-        , { "LightVertex.glsl"      , "LightFrag.glsl"       } // SHADER_LIGHT
-        , { "MainVertex.glsl"       , "MainFrag.glsl"        } // SHADER_TERRAIN_SANS_SHADOW
-        , { "DepthShadowVertex.glsl", "DepthShadowFrag.glsl" } // SHADER_TERRAIN_WITH_SHADOW
-    };
 
 // --- Util ---
 
@@ -94,7 +124,7 @@ GLuint compileShader( GLint shaderType, const char *shaderFilePath) {
     return hShader;
 }
 
-GLuint shaderLoader(const char* vertexShaderFileName, const char* fragmentShaderFileName) {
+GLuint shaderLoader( const ShaderTypes_e iShader, const char* vertexShaderFileName, const char* fragmentShaderFileName) {
     const int LOG_SIZE = 2048;
     char infoLog[LOG_SIZE];
     int success;
@@ -141,15 +171,115 @@ GLuint shaderLoader(const char* vertexShaderFileName, const char* fragmentShader
     return hProgramShader;
 }
 
+void Shader_t::cacheArrayUniforms() {
+    for (int i = 0; i < MAX_LIGHTS; ++i) {
+        const std::string base = "u_lights[" + std::to_string(i) + "]";
+        aUniformLightHandles[i].position         = glGetUniformLocation(hProgram, (base + ".vPosition"        ).c_str());
+        aUniformLightHandles[i].direction        = glGetUniformLocation(hProgram, (base + ".vDirection"       ).c_str());
+        aUniformLightHandles[i].lightType        = glGetUniformLocation(hProgram, (base + ".lightType"        ).c_str());
+        aUniformLightHandles[i].ambient          = glGetUniformLocation(hProgram, (base + ".vAmbient"         ).c_str());
+        aUniformLightHandles[i].diffuse          = glGetUniformLocation(hProgram, (base + ".vDiffuse"         ).c_str());
+        aUniformLightHandles[i].specular         = glGetUniformLocation(hProgram, (base + ".vSpecular"        ).c_str());
+        aUniformLightHandles[i].distance         = glGetUniformLocation(hProgram, (base + ".distance"         ).c_str());
+        aUniformLightHandles[i].castshadow       = glGetUniformLocation(hProgram, (base + ".castshadow"       ).c_str());
+        aUniformLightHandles[i].lightSpaceMatrix = glGetUniformLocation(hProgram, (base + ".mLightSpaceMatrix").c_str());
+        aUniformLightHandles[i].PCFSize          = glGetUniformLocation(hProgram, (base + ".PCFSize"          ).c_str());
+        aUniformLightHandles[i].shadowIndex      = glGetUniformLocation(hProgram, (base + ".shadowIndex"      ).c_str());
+    }
 
-bool Shader_t::ShaderLoad( const ShaderSource_t *pShaderSources ) {
+    for (int i = 0; i < MAX_SHADOWS; ++i) {
+        const std::string name = "u_tShadowMaps[" + std::to_string(i) + "]";
+        aUniformShadowMapHandles[i] = glGetUniformLocation(hProgram, name.c_str());
+    }
+}
+
+void Shader_t::cacheUniform(const UniformVariable_e var) {
+    const UniformDescription_t& desc = saShaderUniformDesc[var];
+    aUniformHandles[var] = glGetUniformLocation(hProgram, desc.name.c_str());
+}
+
+void Shader_t::cacheUniforms(std::initializer_list<UniformVariable_e> vars) {
+    for (UniformVariable_e var : vars) {
+        cacheUniform(var);
+    }
+}
+
+void Shader_t::getUniforms(const ShaderTypes_e iShader) {
+    assert( hProgram > 0 );
+    glUseProgram( hProgram );
+
+    // Default all uniforms to be unused so we can quickly tell
+    // if a uniform was renamed
+    aUniformHandles.fill(-1);
+
+    switch (iShader) {
+        case SHADER_SKYBOX:
+            cacheUniforms({
+                  UNIFORM_VAR_MATRIX_VIEW
+                , UNIFORM_VAR_MATRIX_PROJ
+                , UNIFORM_VAR_SKYBOX
+            });
+            break;
+
+        case SHADER_LIGHT:
+            cacheUniforms({
+                  UNIFORM_VAR_MATRIX_MODEL
+                , UNIFORM_VAR_MATRIX_VIEW
+                , UNIFORM_VAR_MATRIX_PROJ
+                , UNIFORM_VAR_COLOR
+            });
+            break;
+
+        case SHADER_TERRAIN_SANS_SHADOW:
+            cacheUniforms({
+                  UNIFORM_VAR_MATRIX_MODEL
+                , UNIFORM_VAR_MATRIX_VIEW
+                , UNIFORM_VAR_MATRIX_PROJ
+                , UNIFORM_VAR_MATRIX_LIGHT_SPACE
+                , UNIFORM_VAR_VIEW_POS
+                , UNIFORM_VAR_GAMMA
+                , UNIFORM_VAR_NUM_LIGHTS
+                , UNIFORM_VAR_ENABLE_WIND
+                , UNIFORM_VAR_TIME
+                , UNIFORM_VAR_WIND_STRENGTH
+                , UNIFORM_VAR_WIND_DIRECTION
+                , UNIFORM_VAR_MAT_COLOR
+                , UNIFORM_VAR_MAT_SHININESS
+                , UNIFORM_VAR_MAT_AMBIENT_MULT
+                , UNIFORM_VAR_MAT_ENABLE_TEXTURE
+                , UNIFORM_VAR_MAT_TEXT
+            });
+            cacheArrayUniforms(); // lights[0..MAX_LIGHTS-1].* and shadowMaps[0..MAX_SHADOWS-1]
+            break;
+
+        case SHADER_TERRAIN_WITH_SHADOW:
+            cacheUniforms({
+                  UNIFORM_VAR_MATRIX_MODEL
+                , UNIFORM_VAR_MATRIX_LIGHT_SPACE
+                , UNIFORM_VAR_ENABLE_TEXTURE
+                , UNIFORM_VAR_TEXTURE
+            });
+            break;
+        default:
+            printf( "ERROR: Shader: Invalid shader %d to get uniforms\n", iShader );
+            break;
+    }
+}
+
+
+bool Shader_t::ShaderLoad( const ShaderTypes_e iShader ) {
+    assert( iShader < NUM_SHADERS );
+    const ShaderSource_t *pShaderSources = &gaShaderSources[ iShader ];
+
 	assert( pShaderSources );
-    hProgram = shaderLoader( pShaderSources->pVertexFileName, pShaderSources->pFragmentFileName );
+    hProgram = shaderLoader( iShader, pShaderSources->pVertexFileName, pShaderSources->pFragmentFileName );
 
     if (!hProgram) {
         printf( "ERROR: Renderer: Unable to load shader.\n" );
         return false;
     }
+
+    getUniforms( iShader );
 
     return true;
 }

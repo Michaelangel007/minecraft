@@ -26,7 +26,6 @@ void terminateRender();
 
 // Fonctions de rendu
 void renderScene();
-void renderSkybox(unsigned int shader, unsigned int VAO, unsigned int cubemapTexture);
 
 // Gestion des entrées
 void processInput(GLFWwindow* window);
