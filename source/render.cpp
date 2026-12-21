@@ -40,10 +40,11 @@ std::vector<std::string> SkyBoxFaces {
 GLFWwindow* window = nullptr;
 extern Camera camera;
 
-static unsigned int shaderSkybox;
-static unsigned int shaderLight;
-static unsigned int shaderProgram;
-static unsigned int shaderProgramDepth;
+static GLuint shaderSkybox;
+static GLuint shaderLight;
+static GLuint shaderProgram;
+static GLuint shaderProgramDepth;
+
 static unsigned int VAO_SKY;
 static unsigned int VAO_LIGHT;
 static unsigned int cubemapTexture;
