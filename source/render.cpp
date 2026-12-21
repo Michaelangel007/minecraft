@@ -40,7 +40,6 @@ std::vector<std::string> SkyBoxFaces {
 GLFWwindow* window = nullptr;
 extern Camera camera;
 
-static GLuint shaderSkybox;
 static GLuint shaderLight;
 static GLuint shaderProgram;
 static GLuint shaderProgramDepth;
