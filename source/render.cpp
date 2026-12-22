@@ -470,45 +470,57 @@ void renderScene() {
         }
     }
 
-    //render block target : //re use same thing as light
-    //glUseProgram(shaderLight);
-    if (pConfig->bRenderUI) {
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(glm::scale(glm::mat4(glm::translate(glm::mat4(1.0f), camera.PlayerBlockTarget + glm::vec3(0.5, 0.5, 0.5) - camera.Position)), glm::vec3(0.505f))));
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-        glUniform4fv(glGetUniformLocation(shaderLight, "color"), 1, glm::value_ptr(glm::vec4(1.0,1.0,1.0, 0.10f)));
+    Shader_t& shader = gaShaders[ SHADER_LIGHT ];
+    shader.ShaderBegin();
+
+        // Selected Block GUI
+        if (pConfig->bRenderUI) { // TODO: && camera.bPlayerBlockTargetVisible
+            glm::vec3 vSelectedOffset     = camera.PlayerBlockTarget + glm::vec3(0.5, 0.5, 0.5) - camera.Position;
+            glm::mat4 mSelectedBlockModel = glm::scale(glm::mat4(glm::translate(glm::mat4(1.0f), vSelectedOffset)), glm::vec3(0.505f));
+
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_MODEL, glm::value_ptr(mSelectedBlockModel)                        );
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_VIEW , glm::value_ptr(view)                                       );
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_PROJ , glm::value_ptr(projection)                                 );
+            shader.setUniform4fv   ( UNIFORM_VAR_COLOR       , glm::value_ptr(camera.UIConfig.vColorSelectedBlockOverlay) );
+
+            glBindVertexArray(VAO_LIGHT);
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
+
+        // Color Overlay (water, etc.)
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glDepthMask(GL_FALSE);
+
+        glm::vec3 boxPos = glm::vec3(0.0, 0.0, 0.0) + camera.Front * glm::float32(0.15);
+        glm::mat4 billboardMatrix = glm::inverse(glm::lookAt(boxPos, glm::vec3(0.0, 0.0, 0.0), camera.Up));
+        glm::mat4 modelMatrix = billboardMatrix * glm::scale(glm::mat4(1.0f), glm::vec3(0.1f));
+
+        shader.setUniformMatrix( UNIFORM_VAR_MATRIX_MODEL, glm::value_ptr(modelMatrix) );
+        shader.setUniformMatrix( UNIFORM_VAR_MATRIX_VIEW , glm::value_ptr(view)        );
+        shader.setUniformMatrix( UNIFORM_VAR_MATRIX_PROJ , glm::value_ptr(projection)  );
+        shader.setUniform4fv   ( UNIFORM_VAR_COLOR       , glm::value_ptr(camera.colorOverlay) );
+
         glBindVertexArray(VAO_LIGHT);
         glDrawArrays(GL_TRIANGLES, 0, 36);
-    }
 
-    //color view
-    glClear(GL_DEPTH_BUFFER_BIT);
-    glDepthMask(GL_FALSE);
-    glm::vec3 boxPos = glm::vec3(0.0, 0.0, 0.0) + camera.Front * glm::float32(0.15);
-    glm::mat4 billboardMatrix = glm::inverse(glm::lookAt(boxPos, glm::vec3(0.0, 0.0, 0.0), camera.Up));
-    glm::mat4 modelMatrix = billboardMatrix * glm::scale(glm::mat4(1.0f), glm::vec3(0.1f));
+        // Crosshairs GUI
+        if (pConfig->bRenderUI) {
+            boxPos = glm::vec3(0.0, 0.0, 0.0) + camera.Front * glm::float32(0.1);
+            billboardMatrix = glm::inverse(glm::lookAt(boxPos, glm::vec3(0.0, 0.0, 0.0), camera.Up));
+            modelMatrix = billboardMatrix * glm::scale(glm::mat4(1.0f), glm::vec3(0.0007f));
 
-    glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(modelMatrix));
-    glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
-    glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-    glUniform4fv(glGetUniformLocation(shaderLight, "color"), 1, glm::value_ptr(camera.colorOverlay));
-    glBindVertexArray(VAO_LIGHT);
-    glDrawArrays(GL_TRIANGLES, 0, 36);
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_MODEL, glm::value_ptr(modelMatrix)                      );
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_VIEW , glm::value_ptr(view)                             );
+            shader.setUniformMatrix( UNIFORM_VAR_MATRIX_PROJ , glm::value_ptr(projection)                       );
+            shader.setUniform4fv   ( UNIFORM_VAR_COLOR       , glm::value_ptr(camera.UIConfig.vColorCrosshairs) );
 
-    //cube pointeur GUI
-    if (pConfig->bRenderUI) {
-        boxPos = glm::vec3(0.0, 0.0, 0.0) + camera.Front * glm::float32(0.1);
-        billboardMatrix = glm::inverse(glm::lookAt(boxPos, glm::vec3(0.0, 0.0, 0.0), camera.Up));
-        modelMatrix = billboardMatrix * glm::scale(glm::mat4(1.0f), glm::vec3(0.0007f));
+            glBindVertexArray(VAO_LIGHT);
+            glDrawArrays(GL_TRIANGLES, 0, 36);
+        }
 
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "model"), 1, GL_FALSE, glm::value_ptr(modelMatrix));
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "view"), 1, GL_FALSE, glm::value_ptr(view));
-        glUniformMatrix4fv(glGetUniformLocation(shaderLight, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-        glUniform4fv(glGetUniformLocation(shaderLight, "color"), 1, glm::value_ptr(glm::vec4(1.0, 1.0, 1.0, 1.0f)));
-        glBindVertexArray(VAO_LIGHT);
-        glDrawArrays(GL_TRIANGLES, 0, 36);
-    }
-    glDepthMask(GL_TRUE);
+        glDepthMask(GL_TRUE);
+
+    shader.ShaderEnd();
 
     glfwSwapBuffers(window);
     glfwPollEvents();

@@ -121,6 +121,12 @@ public:
         glUniform1i( key, value );
     }
 
+    void setUniform4fv(const UniformVariable_e var, float* values) {
+        assertUniformVar( var, UNIFORM_VECTOR_4FV );
+        GLuint key = aUniformHandles[ var ];
+        glUniform4fv( key, 1, values );
+    }
+
     void setUniformMatrix(const UniformVariable_e var, float* values) {
         assertUniformVar( var, UNIFORM_MATRIX_4FV );
         GLuint key = aUniformHandles[ var ];
