@@ -117,6 +117,14 @@ bReady = true;
     }
 };
 
+struct UIConfig_t
+{
+//  glm::vec4 vColorSelectedBlockOverlay = glm::vec4(1.0, 1.0, 1.0, 0.1); // transparent white
+//  glm::vec4 vColorCrosshairs           = glm::vec4(1.0, 1.0, 1.0, 1.0);
+    glm::vec4 vColorSelectedBlockOverlay = glm::vec4(0.5, 0.7, 1.0, 0.5); // blueprint periwinkle-leaning sky blue  #7FB3FF #80B3FF
+    glm::vec4 vColorCrosshairs           = glm::vec4(1.0, 0.1, 0.1, 1.0); // red
+};
+
 struct WorldConfig_t
 {
     int nOceanHeight = 25;
@@ -129,6 +137,7 @@ class Camera
 public:
     RenderConfig_t RenderConfig;
     RenderStats_t  RenderStats;
+    UIConfig_t     UIConfig;
     WorldConfig_t  WorldConfig;
 
     // camera Attributes
