@@ -40,11 +40,11 @@
     };
 
     const static ShaderSource_t gaShaderSources[ NUM_SHADERS ] = {
-              { "SkyboxVertex.glsl"     , "SkyboxFrag.glsl"      } // SHADER_SKYBOX
-            , { "LightVertex.glsl"      , "LightFrag.glsl"       } // SHADER_LIGHT
-            , { "MainVertex.glsl"       , "MainFrag.glsl"        } // SHADER_TERRAIN_SANS_SHADOW
-            , { "DepthShadowVertex.glsl", "DepthShadowFrag.glsl" } // SHADER_TERRAIN_WITH_SHADOW
-        };
+          { "SkyboxVertex.glsl"     , "SkyboxFrag.glsl"      } // SHADER_SKYBOX
+        , { "LightVertex.glsl"      , "LightFrag.glsl"       } // SHADER_LIGHT
+        , { "MainVertex.glsl"       , "MainFrag.glsl"        } // SHADER_TERRAIN_SANS_SHADOW
+        , { "DepthShadowVertex.glsl", "DepthShadowFrag.glsl" } // SHADER_TERRAIN_WITH_SHADOW
+    };
 
 // Globals
     Shader_t       gaShaders      [ NUM_SHADERS ];
